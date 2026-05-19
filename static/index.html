@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>招标文件风险分析工具</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="app">
+
+<!-- ── 左侧面板：上传 + 文件列表 ── -->
+<aside class="panel panel-left" id="panelLeft">
+  <div class="panel-header">
+    <h2>📄 文件上传</h2>
+  </div>
+
+  <div class="drop-zone" id="dropZone">
+    <div class="drop-icon">⇣</div>
+    <p>拖拽 PDF / Word 文件到此处</p>
+    <p class="drop-hint">或点击选择文件</p>
+    <input type="file" id="fileInput" accept=".pdf,.docx,.doc" hidden>
+  </div>
+
+  <div class="file-list" id="fileList">
+    <div class="file-list-title">已分析文件</div>
+    <div class="file-list-empty" id="fileListEmpty">暂无文件</div>
+  </div>
+
+  <div class="panel-footer">
+    <span id="statusText" class="status-idle">就绪</span>
+  </div>
+</aside>
+
+<!-- ── 中间面板：报告预览 ── -->
+<main class="panel panel-center" id="panelCenter">
+  <div class="panel-header">
+    <h2>📋 分析报告</h2>
+    <div class="toolbar">
+      <button class="btn btn-sm" id="btnPrint" disabled title="打印 / 导出 PDF">PDF</button>
+      <button class="btn btn-sm btn-primary" id="btnDocx" disabled title="下载 Word 报告">Word</button>
+    </div>
+  </div>
+  <div class="report-container" id="reportContainer">
+    <div class="welcome">
+      <div class="welcome-icon">📑</div>
+      <h3>招标文件风险分析工具</h3>
+      <p>拖拽 PDF 或 Word 文件到左侧区域开始分析</p>
+      <div class="feature-list">
+        <div class="feature-item">✅ 自动提取关键信息（项目名称、金额、工期等）</div>
+        <div class="feature-item">🔍 基于自定义规则库的风险检测</div>
+        <div class="feature-item">📊 生成可视化风险分析报告</div>
+        <div class="feature-item">🔧 可自定义风险规则库</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ── 右侧面板：规则管理 ── -->
+<aside class="panel panel-right" id="panelRight">
+  <div class="panel-header">
+    <h2>🔧 风险规则库</h2>
+    <div class="toolbar">
+      <button class="btn btn-sm" id="btnImport" title="导入规则">📥</button>
+      <button class="btn btn-sm" id="btnExport" title="导出规则">📤</button>
+      <input type="file" id="importFileInput" accept=".json" hidden>
+    </div>
+  </div>
+
+  <div class="rule-list" id="ruleList"></div>
+
+  <button class="btn btn-block btn-primary" id="btnAddRule">＋ 新增规则</button>
+
+  <!-- 规则编辑弹窗 -->
+  <div class="modal-overlay" id="ruleModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">编辑规则</h3>
+        <button class="btn-close" id="btnCloseModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="ruleId">
+        <label>规则名称</label>
+        <input type="text" id="ruleName" class="input" placeholder="例如：付款条件苛刻">
+
+        <label>风险类别</label>
+        <select id="ruleCategory" class="input">
+          <option value="资质要求">资质要求</option>
+          <option value="工期">工期</option>
+          <option value="付款条件">付款条件</option>
+          <option value="违约责任">违约责任</option>
+          <option value="技术要求">技术要求</option>
+          <option value="知识产权">知识产权</option>
+          <option value="变更">变更</option>
+          <option value="验收">验收</option>
+          <option value="其他">其他</option>
+        </select>
+
+        <label>严重程度</label>
+        <select id="ruleSeverity" class="input">
+          <option value="high">🔴 高风险</option>
+          <option value="medium">🟡 中风险</option>
+          <option value="low">🟢 低风险</option>
+        </select>
+
+        <label>关键词（每行一个）</label>
+        <textarea id="ruleKeywords" class="input" rows="3" placeholder="每个关键词一行&#10;例如：&#10;违约金&#10;罚款"></textarea>
+
+        <label>正则表达式（每行一个，高级选填）</label>
+        <textarea id="rulePatterns" class="input" rows="2" placeholder="每行一个正则表达式&#10;例如：违约金.{0,10}(\d+[‰%])"></textarea>
+
+        <label>风险描述</label>
+        <textarea id="ruleDesc" class="input" rows="2" placeholder="描述该风险的具体含义"></textarea>
+
+        <label>应对建议</label>
+        <textarea id="ruleSuggestion" class="input" rows="2" placeholder="给出建议措施"></textarea>
+
+        <label class="checkbox-label">
+          <input type="checkbox" id="ruleEnabled" checked> 启用此规则
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-danger" id="btnDeleteRule" style="display:none;">删除规则</button>
+        <button class="btn" id="btnCancelRule">取消</button>
+        <button class="btn btn-primary" id="btnSaveRule">保存</button>
+      </div>
+    </div>
+  </div>
+</aside>
+
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
